@@ -112,3 +112,22 @@ jobs:
           else
             gh issue create --title "$title" --body "$body"
           fi
+
+  # The main ruleset requires checks named "Lint · format · typecheck" and "API tests". These two
+  # gates keep those names while the jobs above carry more precise ones, so renaming a job never
+  # leaves a required check that no longer reports. Each passes only if the job it covers passed.
+  quality-gate:
+    name: Lint · format · typecheck
+    needs: quality
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    steps:
+      - run: test "${{ needs.quality.result }}" = success
+
+  api-gate:
+    name: API tests
+    needs: api-local
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    steps:
+      - run: test "${{ needs.api-local.result }}" = success
