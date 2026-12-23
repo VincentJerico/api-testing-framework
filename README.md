@@ -11,7 +11,7 @@
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
 ![Zod](https://img.shields.io/badge/Zod-3E67B1?logo=zod&logoColor=white)
 
-<sub>QA portfolio: [01 journey](https://github.com/VincentJerico/qa-engineering-journey) · [02 framework](https://github.com/VincentJerico/playwright-framework-template) · **03 api** · [04 taskflow](https://github.com/VincentJerico/taskflow-under-test) · [05 accessibility](https://github.com/VincentJerico/accessibility-testing) · [06 security](https://github.com/VincentJerico/security-testing) · [07 performance](https://github.com/VincentJerico/performance-testing) · [profile](https://github.com/VincentJerico)</sub>
+<sub>QA portfolio: [01 journey](https://github.com/VincentJerico/qa-engineering-journey) · [02 framework](https://github.com/VincentJerico/playwright-framework-template) · **03 api** · [04 taskflow](https://github.com/VincentJerico/taskflow-under-test) · [05 accessibility](https://github.com/VincentJerico/accessibility-testing) · [06 security](https://github.com/VincentJerico/security-testing) · [07 performance](https://github.com/VincentJerico/performance-testing) · [playwright-ci](https://github.com/VincentJerico/playwright-ci) · [live site](https://vincentjerico.vercel.app) · [profile](https://github.com/VincentJerico)</sub>
 
 A reusable, typed API test framework built on Playwright's `request` API. It's the layer I'd put
 between a test suite and a REST API. It has typed clients, contract checks with Zod schemas, auth
@@ -19,6 +19,20 @@ handled by fixtures, realistic test data, and cleanup that fails the test if any
 
 > The demo target is the public [Restful-Booker](https://restful-booker.herokuapp.com) API. To test
 > your own API, set `BASE_URL` and add clients and schemas.
+
+## What the tests found
+
+The tests pin the demo API's **actual** behavior and flag where a well-behaved API would differ:
+
+| Behavior                        | Actual           | Expected in a real API |
+| ------------------------------- | ---------------- | ---------------------- |
+| `GET /ping`                     | `201`            | `200`                  |
+| Bad credentials on `POST /auth` | `200` + `reason` | `401`                  |
+| Successful `DELETE`             | `201`            | `200` / `204`          |
+| Malformed `POST /booking`       | `500`            | `400`                  |
+
+The framework is checked too: 17 tests run against the API, and 15 offline self-tests prove that the
+schema matcher, the cleanup and the redaction still fail when they should.
 
 ## How it's organized
 
@@ -136,17 +150,6 @@ api-testing-framework/
     ├── booking.contract.spec.ts  # @contract schema checks
     └── booking.negative.spec.ts  # @negative 404, no-auth, invalid token, malformed input
 ```
-
-## Documented API quirks
-
-The tests pin the demo API's **actual** behavior and flag where a well-behaved API would differ:
-
-| Behavior                        | Actual           | Expected in a real API |
-| ------------------------------- | ---------------- | ---------------------- |
-| `GET /ping`                     | `201`            | `200`                  |
-| Bad credentials on `POST /auth` | `200` + `reason` | `401`                  |
-| Successful `DELETE`             | `201`            | `200` / `204`          |
-| Malformed `POST /booking`       | `500`            | `400`                  |
 
 ## CI
 
